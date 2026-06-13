@@ -1,0 +1,51 @@
+sdage-rmc-map/
+├── index.html
+├── css/
+│   └── style.css
+├── js/
+│   └── app.js
+├── data/
+│   ├── masses_eau_cours_eau.geojson
+│   ├── masses_eau_plans_eau.geojson
+│   └── territoires_sdage.geojson
+└── README.md
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carte SDAGE RMC</title>
+  <link rel="stylesheet" href="[unpkg.com](https://unpkg.com/leaflet@1.9.4/dist/leaflet.css)" />
+  <style>
+    #map { height: 100vh; width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="[unpkg.com](https://unpkg.com/leaflet@1.9.4/dist/leaflet.js)"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
+// Initialiser la carte centrée sur le bassin RMC
+const map = L.map('map').setView([44.5, 5.5], 7);
+// Fond de carte OpenStreetMap
+L.tileLayer('[{s}.tile.openstreetmap.org](https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png)', {
+  attribution: '© OpenStreetMap'
+}).addTo(map);
+// Charger les masses d'eau cours d'eau
+fetch('data/masses_eau_cours_eau.geojson')
+  .then(response => response.json())
+  .then(data => {
+    L.geoJSON(data, {
+      style: { color: '#2196F3', weight: 2 },
+      onEachFeature: (feature, layer) => {
+        layer.bindPopup(`
+          <strong>${feature.properties.nom || 'Masse d\'eau'}</strong><br>
+          Code: ${feature.properties.code || 'N/A'}<br>
+          État: ${feature.properties.etat || 'N/A'}
+        `);
+      }
+    }).addTo(map);
+  });
